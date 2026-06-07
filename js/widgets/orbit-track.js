@@ -16,6 +16,7 @@
       var e = helpers.escapeHtml;
       return '<section class="widget orbit-track">' +
         '<div class="orbit-map" aria-label="Fictional orbital tracking map">' +
+          '<img class="orbit-texture" src="images/main-globe.png" alt="Fictional satellite world map texture">' +
           '<svg viewBox="0 0 900 420" preserveAspectRatio="none" aria-hidden="true">' +
             '<path class="orbit-grid" d="M0 84H900M0 168H900M0 252H900M0 336H900M150 0V420M300 0V420M450 0V420M600 0V420M750 0V420"/>' +
             '<g class="night-land">' +

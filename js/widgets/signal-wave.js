@@ -13,6 +13,7 @@
     render: function (data, helpers) {
       var e = helpers.escapeHtml;
       return '<section class="widget signal-wave">' +
+        '<img class="signal-texture" src="images/seconday-globe.png" alt="Fictional comms signal texture">' +
         '<div class="widget-kicker">CARRIER WAVE / ' + e(data.source) + '</div>' +
         '<svg viewBox="0 0 600 130" preserveAspectRatio="none" aria-hidden="true">' +
           '<path class="wave-grid" d="M0 26H600M0 65H600M0 104H600M100 0V130M200 0V130M300 0V130M400 0V130M500 0V130"/>' +
