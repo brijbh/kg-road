@@ -71,6 +71,7 @@
       data: {
         "packet-transfer": {
           payload: "ARCHIVE-SABLE // BLACKBOX MIRROR",
+          condition: "in-progress-75",
           progress: "68",
           size: "18.4 TB",
           throughput: "947 MB/S",
