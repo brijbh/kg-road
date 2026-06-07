@@ -1,0 +1,151 @@
+# PROPTERM
+
+PROPTERM, codename **Gandhinagar**, is an offline cinematic prop-screen builder for film, video, theatre, escape rooms, streams, and fictional interactive experiences.
+
+It creates atmospheric operational displays. It is not a hacking simulator, security product, monitoring platform, or interface to live systems.
+
+## Screenshots
+
+### Builder
+
+_Screenshot placeholder: scene-first builder with widget controls and live preview._
+
+### Person Search
+
+_Screenshot placeholder: investigative dossier and biometric layout._
+
+### Data Transfer
+
+_Screenshot placeholder: packet lanes, integrity values, and procedural log._
+
+### Satellite / Comms
+
+_Screenshot placeholder: orbital map, scanning globe, signal wave, and uplink telemetry._
+
+## Supported Scenes
+
+- **Person Search**: fictional identity dossier, abstract biometric scan, confidence score, case data, and observation result.
+- **Data Transfer**: fictional payload progress, packet blocks, integrity values, transfer log, and completion state.
+- **Satellite / Comms**: fictional orbital map, rotating scan globe, signal waveform, alignment values, and uplink state.
+
+Medical, radiation, surveillance, mission control, and other scene families are planned but intentionally outside the initial v2 scope.
+
+## Architecture
+
+PROPTERM uses plain HTML, CSS, and JavaScript with no package installation, backend, framework, tracking, or cloud dependency.
+
+- `scene-registry.js` defines scene identity, layout personality, accents, recommended widgets, and default fictional data.
+- `widget-registry.js` exposes focused widget definitions.
+- `canvas-engine.js` composes scene-specific layouts and produces a complete standalone HTML document.
+- `export-engine.js` downloads the current generated document.
+- `app.js` owns builder state and connects controls to the preview.
+
+The scripts use one ordered `Propterm` browser namespace. This keeps responsibilities modular while allowing `index.html` to work when opened directly from `file://`, where browsers commonly block external ES-module imports.
+
+## Folder Structure
+
+```text
+.
+|-- index.html
+|-- css/
+|   |-- app.css
+|   |-- canvas.css
+|   `-- widgets.css
+|-- js/
+|   |-- app.js
+|   |-- canvas-engine.js
+|   |-- export-engine.js
+|   |-- scene-registry.js
+|   |-- utils.js
+|   |-- widget-registry.js
+|   `-- widgets/
+|       |-- data-fields.js
+|       |-- face-scan.js
+|       |-- final-alert.js
+|       |-- identity-card.js
+|       |-- index.js
+|       |-- match-score.js
+|       |-- operation-log.js
+|       |-- packet-transfer.js
+|       `-- signal-wave.js
+|-- presets/
+|   |-- data-transfer.json
+|   |-- person-search.json
+|   `-- satellite-uplink.json
+|-- project-overview.md
+`-- propterm-builder.html
+```
+
+`propterm-builder.html` is retained as the original v1 prototype and design reference.
+
+## Local Usage
+
+1. Open `index.html` in a modern desktop browser.
+2. Select one of the three scenes.
+3. Enable or disable recommended widgets.
+4. Edit the fictional story values.
+5. Choose automatic or triggered playback.
+6. Use **Fullscreen** for local playback or **Export HTML** for a standalone prop screen.
+
+No local server or internet connection is required. System fonts are used so all visuals remain offline.
+
+## Export Workflow
+
+The preview and export use the same canvas engine:
+
+1. The current scene, enabled widgets, story values, and playback mode are collected.
+2. Widget renderers escape user-entered values before adding them to markup.
+3. Scene-specific CSS and runtime animation are placed inline.
+4. The browser downloads one standalone `.html` file.
+
+The exported file does not reference the builder, external fonts, remote scripts, or online assets.
+
+## Extending PROPTERM
+
+### Add a scene
+
+Add a scene definition to `js/scene-registry.js`, including a unique `id`, layout, accent colors, recommended widget IDs, and fictional defaults. Add a corresponding layout branch in `js/canvas-engine.js` only when the scene needs a genuinely different composition.
+
+### Add a widget
+
+Create a focused definition under `js/widgets/`, add its script before `widget-registry.js` in `index.html`, and provide fields plus a render function. Widget renderers must escape every editable value.
+
+### Add a layout
+
+Keep layout composition in `canvas-engine.js`. Widgets should render their own content, not decide where they appear.
+
+### Add an export mode
+
+Extend `export-engine.js` and keep generated files self-contained. Future modes may adjust backgrounds, dimensions, or playback behavior without coupling those choices to scene definitions.
+
+## Roadmap
+
+- Additional scene packs
+- Layout templates
+- Preset loading and saving
+- Widescreen, ultrawide, vertical, and cockpit aspect ratios
+- OBS overlay and transparent-background exports
+- Dual-monitor and LED-wall playback
+- Optional offline ambience
+- Theme packs
+- Advanced animation timelines
+
+## Safety
+
+PROPTERM is for fictional storytelling and visual set dressing only.
+
+- Do not use real personal records or sensitive data.
+- Do not add real exploit commands, credential prompts, attack workflows, or operational security tooling.
+- Exported screens must remain clearly fictional and non-destructive.
+- PROPTERM does not connect to, scan, monitor, or control any real system.
+
+## Contributing
+
+Keep contributions offline-first, dependency-free, restrained, and scene-oriented. New displays should support storytelling instead of imitating a real attack tool.
+
+Before submitting a change:
+
+1. Open `index.html` directly and test all three scenes.
+2. Verify edited text is escaped in the preview and export.
+3. Confirm exported HTML works without the project folder.
+4. Avoid unrelated framework, backend, analytics, or dependency additions.

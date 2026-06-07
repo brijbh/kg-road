@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>PROPTERM // Scene Builder</title>
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/canvas.css">
+  <link rel="stylesheet" href="css/widgets.css">
+</head>
+<body>
+  <header class="app-header">
+    <div>
+      <p class="eyebrow">CODE: GANDHINAGAR // OFFLINE PROP SYSTEM</p>
+      <h1>PROP<span>TERM</span></h1>
+    </div>
+    <div class="system-state"><i></i> FICTION ENGINE READY</div>
+  </header>
+
+  <main class="app-shell">
+    <aside class="control-panel">
+      <section class="control-section">
+        <div class="section-heading">
+          <span>01</span>
+          <div><h2>Choose a scene</h2><p>Start with the story system, not a visual theme.</p></div>
+        </div>
+        <div id="scene-list" class="scene-list" aria-label="Scene types"></div>
+      </section>
+
+      <section class="control-section">
+        <div class="section-heading">
+          <span>02</span>
+          <div><h2>Compose the display</h2><p>Enable only the widgets the shot needs.</p></div>
+        </div>
+        <div id="widget-list" class="widget-list"></div>
+      </section>
+
+      <section class="control-section">
+        <div class="section-heading">
+          <span>03</span>
+          <div><h2>Edit story values</h2><p>All values are fictional and escaped before rendering.</p></div>
+        </div>
+        <div id="field-editor" class="field-editor"></div>
+      </section>
+    </aside>
+
+    <section class="stage-panel">
+      <div class="stage-toolbar">
+        <div>
+          <span class="live-dot"></span>
+          <strong>LIVE SCENE</strong>
+          <span id="scene-personality" class="scene-personality"></span>
+        </div>
+        <div class="toolbar-actions">
+          <label class="playback-control">
+            <span>PLAYBACK</span>
+            <select id="playback-mode">
+              <option value="auto">AUTO LOOP</option>
+              <option value="triggered">TRIGGERED</option>
+            </select>
+          </label>
+          <button id="fullscreen-button" class="secondary-button" type="button">FULLSCREEN</button>
+          <button id="export-button" class="primary-button" type="button">EXPORT HTML</button>
+        </div>
+      </div>
+      <div class="canvas-frame">
+        <iframe id="scene-preview" title="PROPTERM scene preview"></iframe>
+      </div>
+      <p class="stage-note">Exported files contain all required styling and animation. No builder connection is required.</p>
+    </section>
+  </main>
+
+  <script src="js/utils.js"></script>
+  <script src="js/widgets/identity-card.js"></script>
+  <script src="js/widgets/face-scan.js"></script>
+  <script src="js/widgets/match-score.js"></script>
+  <script src="js/widgets/data-fields.js"></script>
+  <script src="js/widgets/operation-log.js"></script>
+  <script src="js/widgets/packet-transfer.js"></script>
+  <script src="js/widgets/signal-wave.js"></script>
+  <script src="js/widgets/final-alert.js"></script>
+  <script src="js/widgets/index.js"></script>
+  <script src="js/widget-registry.js"></script>
+  <script src="js/scene-registry.js"></script>
+  <script src="js/canvas-engine.js"></script>
+  <script src="js/export-engine.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

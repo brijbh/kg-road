@@ -1,0 +1,6 @@
+{
+  "sceneId": "satellite-comms",
+  "label": "Satellite Uplink / Default",
+  "widgets": ["signal-wave", "data-fields", "operation-log", "final-alert"],
+  "note": "Fictional orbital communications prop-screen preset."
+}

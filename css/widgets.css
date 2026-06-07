@@ -1,0 +1,20 @@
+/* Widget editor states. Runtime widget visuals live with the export renderer. */
+.widget-toggle::before {
+  content: "+";
+  float: right;
+  color: #465157;
+  font: 14px Consolas, monospace;
+}
+
+.widget-toggle[aria-pressed="true"]::before {
+  content: "ON";
+  color: #65b9c3;
+  font-size: 8px;
+}
+
+.empty-message {
+  padding: 14px;
+  border: 1px dashed #2a3338;
+  color: #59656c;
+  font-size: 11px;
+}

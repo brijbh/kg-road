@@ -1,0 +1,6 @@
+{
+  "sceneId": "data-transfer",
+  "label": "Data Transfer / Default",
+  "widgets": ["packet-transfer", "data-fields", "operation-log", "final-alert"],
+  "note": "Fictional machine-transfer prop-screen preset."
+}

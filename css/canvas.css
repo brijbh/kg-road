@@ -1,0 +1,12 @@
+/* Builder-side frame rules only. Exported scene CSS is assembled in canvas-engine.js. */
+.canvas-frame::before {
+  content: "OUTPUT / 16:9";
+  position: absolute;
+  transform: translateY(-22px);
+  color: #414a50;
+  font: 8px Consolas, monospace;
+  letter-spacing: .12em;
+}
+
+.canvas-frame:fullscreen { padding: 0; border: 0; }
+.canvas-frame:fullscreen #scene-preview { min-height: 100vh; }

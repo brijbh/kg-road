@@ -1,0 +1,6 @@
+{
+  "sceneId": "person-search",
+  "label": "Person Search / Default",
+  "widgets": ["identity-card", "face-scan", "match-score", "data-fields", "operation-log", "final-alert"],
+  "note": "Fictional investigative prop-screen preset."
+}
