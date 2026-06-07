@@ -14,10 +14,10 @@
     render: function (data, helpers) {
       var e = helpers.escapeHtml;
       return '<section class="widget dish-alignment"><div class="widget-kicker">DISH ALIGNMENT</div>' +
-        '<div class="dish-visual"><i></i><b></b><span></span></div>' +
-        '<div class="alignment-row"><span>AZ</span><b>' + e(data.azimuth) + '</b></div>' +
-        '<div class="alignment-row"><span>EL</span><b>' + e(data.elevation) + '</b></div>' +
-        '<div class="alignment-row"><span>DRIFT</span><b>' + e(data.drift) + '</b></div>' +
+        '<div class="dish-visual"><div class="dish-base"></div><div class="dish-bowl"></div><div class="dish-arm"></div><div class="dish-beam"></div><div class="dish-target"><i></i><b></b></div><div class="dish-sweep"></div></div>' +
+        '<div class="alignment-row"><span>AZIMUTH</span><b>' + e(data.azimuth) + '</b><i style="width:68%"></i></div>' +
+        '<div class="alignment-row"><span>ELEVATION</span><b>' + e(data.elevation) + '</b><i style="width:42%"></i></div>' +
+        '<div class="alignment-row drift"><span>DRIFT</span><b>' + e(data.drift) + '</b><i style="width:18%"></i></div>' +
         '<div class="calibration-state">' + e(data.calibration) + '</div></section>';
     }
   });
