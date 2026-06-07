@@ -67,20 +67,51 @@
       layout: "transfer",
       accents: { primary: "#53d3b3", secondary: "#8fa9ff", danger: "#ff765e" },
       system: { name: "VAULT // SECURE RELAY", agency: "FICTIONAL ARCHIVE TRANSFER NETWORK" },
-      recommendedWidgets: ["packet-transfer", "data-fields", "operation-log", "final-alert"],
+      recommendedWidgets: ["packet-transfer", "payload-manifest", "integrity-matrix", "relay-route", "risk-monitor", "operation-log", "final-alert"],
       data: {
-        "packet-transfer": { payload: "ARCHIVE-SABLE / 18.4 TB", progress: "73", checksum: "7B1C-44E9-0A72-FD31" },
-        "data-fields": {
-          rows: "CHANNEL: RELAY ECHO-4\nPACKET SIZE: 8192 KB\nCOMPRESSION: 4.7:1\nRETRY WINDOW: 240 MS\nROUTE: NODE 07 > 12 > 19"
+        "packet-transfer": {
+          payload: "ARCHIVE-SABLE // BLACKBOX MIRROR",
+          progress: "68",
+          size: "18.4 TB",
+          throughput: "947 MB/S",
+          eta: "02:16",
+          window: "04:38",
+          checksum: "7B1C-44E9-0A72-FD31"
+        },
+        "payload-manifest": {
+          title: "PAYLOAD MANIFEST / CONFIDENTIAL PROP DATA",
+          files: "personnel_index.enc | 2.4 TB | TRANSFERRING\nroute_cache.bin | 860 GB | VERIFIED\nsatellite_stills.pkg | 5.8 TB | TRANSFERRING\nfinancial_mirror.vol | 4.1 TB | QUEUED\nblackbox_audio.arc | 920 GB | SEALED\nmission_notes.dat | 340 GB | VERIFIED"
+        },
+        "integrity-matrix": {
+          verified: "14,278",
+          retries: "021",
+          corruption: "00.03%",
+          rows: "SEG-044A | MATCH | 7B1C-44E9\nSEG-044B | MATCH | 0A72-FD31\nSEG-044C | RETRY | 918C-11F0\nSEG-044D | MATCH | 8E22-A90C"
+        },
+        "relay-route": {
+          source: "VAULT-03",
+          relayA: "ECHO-4",
+          relayB: "NOVA-12",
+          relayC: "KITE-7",
+          destination: "COLD STORAGE / BLACKBOX",
+          latency: "118 MS",
+          packetLoss: "0.7%"
+        },
+        "risk-monitor": {
+          traceRisk: "62",
+          stability: "84",
+          exposure: "37",
+          failsafe: "ARMED / MANUAL SEAL",
+          window: "04:38"
         },
         "operation-log": {
           title: "TRANSFER OPERATIONS",
-          lines: "Opening isolated relay channel\nSegmenting fictional archive payload\nValidating packet sequence table\nSynchronizing destination buffer\nRunning final integrity comparison"
+          lines: "00:14:22  Relay channel opened through ECHO-4\n00:14:24  Payload manifest sealed\n00:14:27  Segment 0142 verified\n00:14:31  Retry window expanded to 240 ms\n00:14:36  Cold storage mirror accepting blocks\n00:14:41  Route confidence holding above threshold\n00:14:45  Integrity comparison running\n00:14:51  Final archive seal standing by"
         },
         "final-alert": {
-          message: "TRANSFER WINDOW STABLE",
-          detail: "INTEGRITY NOMINAL / 00 PACKETS REJECTED",
-          type: "neutral"
+          message: "Transfer Window Stable // Archive Copy Active",
+          detail: "Blackbox mirror accepting encrypted blocks",
+          type: "warning"
         }
       }
     },

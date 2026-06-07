@@ -1,6 +1,14 @@
 {
   "sceneId": "data-transfer",
   "label": "Data Transfer / Default",
-  "widgets": ["packet-transfer", "data-fields", "operation-log", "final-alert"],
-  "note": "Fictional machine-transfer prop-screen preset."
+  "widgets": [
+    "packet-transfer",
+    "payload-manifest",
+    "integrity-matrix",
+    "relay-route",
+    "risk-monitor",
+    "operation-log",
+    "final-alert"
+  ],
+  "note": "Fictional tense transfer scene with relay, manifest, integrity, and risk panels."
 }

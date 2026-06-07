@@ -37,7 +37,19 @@ Person Search is the current fully developed scene. It includes:
 - Slow investigative operation log
 - Typed final outcome alert
 
-Data Transfer and Satellite / Comms remain available as earlier v2 foundation scenes. Medical, radiation, surveillance, mission control, and other scene families are planned.
+## Data Transfer
+
+Data Transfer is a denser tense-copy scene for fictional archive backups, payload mirrors, and guarded relay operations. It includes:
+
+- Multi-lane transfer core with animated packet blocks
+- Payload size, throughput, ETA, transfer window, and checksum
+- Editable payload manifest with file sizes and states
+- Integrity matrix with verification, retries, drift, and checksum rows
+- Fictional relay route topology with source, relay, and destination nodes
+- Risk monitor with trace risk, channel stability, exposure, failsafe, and window remaining
+- Expanded operation log and final outcome state
+
+Satellite / Comms remains available as an earlier v2 foundation scene. Medical, radiation, surveillance, mission control, and other scene families are planned.
 
 ## Architecture
 
@@ -73,11 +85,15 @@ The scripts use one ordered `Propterm` browser namespace. This keeps responsibil
 |       |-- final-alert.js
 |       |-- geo-track.js
 |       |-- identity-card.js
+|       |-- integrity-matrix.js
 |       |-- index.js
 |       |-- match-score.js
 |       |-- movement-timeline.js
 |       |-- operation-log.js
 |       |-- packet-transfer.js
+|       |-- payload-manifest.js
+|       |-- relay-route.js
+|       |-- risk-monitor.js
 |       `-- signal-wave.js
 |-- presets/
 |   |-- data-transfer.json
