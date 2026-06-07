@@ -8,5 +8,5 @@
   letter-spacing: .12em;
 }
 
-.canvas-frame:fullscreen { padding: 0; border: 0; }
+.canvas-frame:fullscreen { width: 100vw; height: 100vh; aspect-ratio: auto; padding: 0; border: 0; }
 .canvas-frame:fullscreen #scene-preview { min-height: 100vh; }
