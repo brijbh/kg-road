@@ -20,13 +20,16 @@
       var lanes = Array.from({ length: 4 }, function (_, laneIndex) {
         var blocks = Array.from({ length: 20 }, function (_, index) {
           var fillLimit = Math.round((numeric + laneIndex * 4) / 5);
-          return '<i class="' + (index < fillLimit ? "filled" : "") + '" style="--i:' + index + '"></i>';
+          var className = index < fillLimit ? "filled" : index < fillLimit + 3 && laneIndex < 2 ? "pending" : "";
+          return '<i class="' + className + '" data-block="' + index + '" style="--i:' + index + '"></i>';
         }).join("");
-        return '<div class="packet-lane"><span>LANE ' + String(laneIndex + 1).padStart(2, "0") + '</span>' + blocks + '<b></b></div>';
+        var laneClass = laneIndex < 2 ? " writing" : "";
+        return '<div class="packet-lane' + laneClass + '" data-lane="' + laneIndex + '"><span>LANE ' + String(laneIndex + 1).padStart(2, "0") + '</span>' + blocks + '<b></b></div>';
       }).join("");
       return '<section class="widget packet-transfer">' +
         '<div class="transfer-head"><span>PAYLOAD / ' + e(data.payload) + '</span><strong class="transfer-percent" data-progress="' + numeric + '">' + numeric + '%</strong></div>' +
         '<div class="transfer-metrics"><span>TOTAL <b>' + e(data.size) + '</b></span><span>RATE <b>' + e(data.throughput) + '</b></span><span>ETA <b>' + e(data.eta) + '</b></span><span>WINDOW <b>' + e(data.window) + '</b></span></div>' +
+        '<div class="copy-status"><span>ACTIVE COPY</span><b id="copy-status-line">WRITING SEGMENT 0142 // LANE 01</b></div>' +
         '<div class="packet-lanes">' + lanes + '</div>' +
         '<div class="checksum">INTEGRITY HASH <span>' + e(data.checksum) + '</span></div>' +
       '</section>';
