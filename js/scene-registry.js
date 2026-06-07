@@ -124,20 +124,58 @@
       layout: "orbital",
       accents: { primary: "#65b8e8", secondary: "#e6c46b", danger: "#ff716b" },
       system: { name: "COSMOS-7 // UPLINK STATION", agency: "FICTIONAL DEEP SPACE COMMUNICATIONS" },
-      recommendedWidgets: ["signal-wave", "data-fields", "operation-log", "final-alert"],
+      recommendedWidgets: ["uplink-control", "orbit-track", "dish-alignment", "signal-lock", "frequency-panel", "signal-wave", "decode-stream", "operation-log", "final-alert"],
       data: {
-        "signal-wave": { frequency: "2.284 GHz / S-BAND", strength: "-71 dBm", source: "KITE-6 LEO" },
-        "data-fields": {
-          rows: "ORBIT: 612 KM / 51.8 DEG\nAZIMUTH: 247.4 DEG\nELEVATION: 33.1 DEG\nDOPPLER: -2.7 KHZ\nPASS WINDOW: 04:22"
+        "uplink-control": {
+          mode: "acquiring",
+          action: "ACQUIRE SIGNAL",
+          command: "Begin low-band uplink handshake",
+          target: "KITE-6 LEO",
+          groundStation: "ARAVALLI ARRAY / WEST DISH"
+        },
+        "orbit-track": {
+          satellite: "KITE-6 LEO",
+          orbit: "612 KM / 51.8 DEG",
+          passWindow: "04:22",
+          groundTrack: "ARAVALLI ARRAY",
+          scanCone: "SCAN CONE 31 DEG"
+        },
+        "dish-alignment": {
+          azimuth: "247.4 DEG",
+          elevation: "33.1 DEG",
+          drift: "-0.08 DEG/S",
+          calibration: "CALIBRATION ACTIVE / MOTOR TRIM"
+        },
+        "signal-lock": {
+          confidence: "61",
+          snr: "18.4 DB",
+          packetLoss: "2.1%",
+          carrier: "SEARCHING / UNSTABLE"
+        },
+        "frequency-panel": {
+          band: "S-BAND",
+          frequency: "2.284 GHz",
+          modulation: "QPSK / LOW RATE",
+          protocol: "LAYER-3 TELEMETRY",
+          crypto: "FICTIONAL KEY WINDOW"
+        },
+        "signal-wave": {
+          frequency: "2.284 GHz / S-BAND",
+          strength: "-71 dBm",
+          source: "KITE-6 LEO"
+        },
+        "decode-stream": {
+          title: "DECODE STREAM / TELEMETRY FRAMES",
+          frames: "FRAME SYNC SEARCHING\nBEACON CARRIER PARTIAL\nGROUND ARRAY HANDSHAKE SENT\nTELEMETRY HEADER DETECTED\nLOW RATE CHANNEL STANDING BY"
         },
         "operation-log": {
           title: "UPLINK SEQUENCE",
-          lines: "Acquiring predicted orbital corridor\nAligning fictional dish array\nCompensating carrier drift\nLocking telemetry frame sync\nOpening low-bandwidth command channel"
+          lines: "00:02:10  Predicted orbital corridor acquired\n00:02:13  Dish slew command accepted\n00:02:17  Carrier sweep entering S-band window\n00:02:23  Drift compensation model updating\n00:02:29  Beacon tone detected below threshold\n00:02:34  Telemetry frame sync pending\n00:02:40  Operator action standing by"
         },
         "final-alert": {
-          message: "UPLINK LOCK CONFIRMED",
-          detail: "CARRIER STABLE / TELEMETRY RECEIVING",
-          type: "neutral"
+          message: "Signal Acquisition In Progress",
+          detail: "Carrier unstable / dish trim active",
+          type: "warning"
         }
       }
     }

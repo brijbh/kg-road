@@ -1,6 +1,16 @@
 {
   "sceneId": "satellite-comms",
   "label": "Satellite Uplink / Default",
-  "widgets": ["signal-wave", "data-fields", "operation-log", "final-alert"],
-  "note": "Fictional orbital communications prop-screen preset."
+  "widgets": [
+    "uplink-control",
+    "orbit-track",
+    "dish-alignment",
+    "signal-lock",
+    "frequency-panel",
+    "signal-wave",
+    "decode-stream",
+    "operation-log",
+    "final-alert"
+  ],
+  "note": "Fictional activity-driven satellite acquisition and communications preset."
 }

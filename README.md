@@ -49,7 +49,21 @@ Data Transfer is a denser tense-copy scene for fictional archive backups, payloa
 - Risk monitor with trace risk, channel stability, exposure, failsafe, and window remaining
 - Expanded operation log and final outcome state
 
-Satellite / Comms remains available as an earlier v2 foundation scene. Medical, radiation, surveillance, mission control, and other scene families are planned.
+## Satellite / Comms
+
+Satellite / Comms is an activity-driven uplink scene for fictional acquisition, lock, transmit, degraded-link, and failed-link moments. It includes:
+
+- Uplink mode and primary operator action controls
+- Editable operator command text
+- Orbit track with pass window, ground station, satellite marker, and scan cone
+- Dish alignment with azimuth, elevation, drift, and calibration state
+- Signal lock confidence, SNR, packet loss, and carrier state
+- Frequency, band, modulation, protocol, and fictional encryption labels
+- Animated carrier waveform
+- Editable decoded telemetry frames
+- Comms operation log and final outcome state
+
+Medical, radiation, surveillance, mission control, and other scene families are planned.
 
 ## Architecture
 
@@ -81,8 +95,11 @@ The scripts use one ordered `Propterm` browser namespace. This keeps responsibil
 |   |-- widget-registry.js
 |   `-- widgets/
 |       |-- data-fields.js
+|       |-- decode-stream.js
+|       |-- dish-alignment.js
 |       |-- face-scan.js
 |       |-- final-alert.js
+|       |-- frequency-panel.js
 |       |-- geo-track.js
 |       |-- identity-card.js
 |       |-- integrity-matrix.js
@@ -94,7 +111,9 @@ The scripts use one ordered `Propterm` browser namespace. This keeps responsibil
 |       |-- payload-manifest.js
 |       |-- relay-route.js
 |       |-- risk-monitor.js
-|       `-- signal-wave.js
+|       |-- signal-lock.js
+|       |-- signal-wave.js
+|       `-- uplink-control.js
 |-- presets/
 |   |-- data-transfer.json
 |   |-- person-search.json
