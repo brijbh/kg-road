@@ -1,0 +1,1336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PROPTERM — Prop Screen Builder</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@400;500;600;700&display=swap');
+
+  :root {
+    --amber: #ffb300;
+    --amber-dim: #cc8800;
+    --amber-glow: rgba(255,179,0,0.12);
+    --cyan: #00e5ff;
+    --cyan-dim: #00b8cc;
+    --white: #e8eaed;
+    --muted: #6b7280;
+    --bg: #000000;
+    --bg2: #080808;
+    --bg3: #0f0f0f;
+    --border: rgba(255,179,0,0.18);
+    --border-cyan: rgba(0,229,255,0.18);
+    --mono: 'Share Tech Mono', monospace;
+    --sans: 'Rajdhani', sans-serif;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--white);
+    font-family: var(--sans);
+    min-height: 100vh;
+    padding: 0;
+    overflow-x: hidden;
+  }
+
+  /* Scanline overlay */
+  body::before {
+    content:'';
+    position:fixed;
+    inset:0;
+    background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.08) 2px, rgba(0,0,0,0.08) 4px);
+    pointer-events:none;
+    z-index:9999;
+  }
+
+  /* ── Header ── */
+  header {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding: 20px 40px;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg2);
+  }
+
+  .logo {
+    font-family: var(--mono);
+    font-size: 20px;
+    color: var(--amber);
+    letter-spacing: .15em;
+  }
+  .logo span { color: var(--cyan); }
+
+  .logo-sub {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: .2em;
+    margin-top: 3px;
+  }
+
+  .status-bar {
+    display: flex;
+    gap: 20px;
+    align-items: center;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .status-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--amber);
+    box-shadow: 0 0 6px var(--amber);
+    animation: pulse 2s ease-in-out infinite;
+  }
+
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.3} }
+
+  /* ── Layout ── */
+  .container {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+    min-height: calc(100vh - 68px);
+  }
+
+  /* ── Builder Panel ── */
+  .builder {
+    padding: 32px 40px;
+    border-right: 1px solid var(--border);
+    overflow-y: auto;
+  }
+
+  .section-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--amber-dim);
+    letter-spacing: .2em;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .section-label::after {
+    content:'';
+    flex:1;
+    height:1px;
+    background: var(--border);
+  }
+
+  .section { margin-bottom: 32px; }
+
+  /* Theme picker */
+  .theme-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 8px;
+  }
+
+  .theme-btn {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 12px 8px;
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: .05em;
+    cursor: pointer;
+    text-align: center;
+    transition: all .15s;
+    line-height: 1.6;
+  }
+
+  .theme-btn:hover {
+    border-color: var(--amber-dim);
+    color: var(--amber);
+    background: var(--amber-glow);
+  }
+
+  .theme-btn.active {
+    border-color: var(--amber);
+    color: var(--amber);
+    background: var(--amber-glow);
+    box-shadow: inset 0 0 20px rgba(255,179,0,0.06);
+  }
+
+  .theme-btn .theme-icon {
+    font-size: 20px;
+    display: block;
+    margin-bottom: 6px;
+  }
+
+  /* Form fields */
+  .field { margin-bottom: 16px; }
+
+  label {
+    display: block;
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--amber-dim);
+    letter-spacing: .15em;
+    margin-bottom: 6px;
+  }
+
+  input[type=text], textarea, select {
+    width: 100%;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    color: var(--white);
+    font-family: var(--mono);
+    font-size: 12px;
+    padding: 10px 12px;
+    outline: none;
+    transition: border-color .15s;
+    resize: vertical;
+  }
+
+  input[type=text]:focus, textarea:focus, select:focus {
+    border-color: var(--amber-dim);
+  }
+
+  select option { background: #0f0f0f; }
+
+  .field-hint {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+
+  /* Data fields (key/value rows) */
+  .data-fields { display: flex; flex-direction: column; gap: 6px; }
+
+  .data-row {
+    display: grid;
+    grid-template-columns: 1fr 1.4fr 28px;
+    gap: 6px;
+    align-items: center;
+  }
+
+  .data-row input { margin: 0; }
+
+  .remove-btn {
+    background: none;
+    border: 1px solid rgba(255,100,100,0.2);
+    color: rgba(255,100,100,0.5);
+    font-size: 14px;
+    cursor: pointer;
+    padding: 4px;
+    line-height: 1;
+    transition: all .15s;
+    font-family: var(--mono);
+    width: 28px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .remove-btn:hover { border-color: rgba(255,100,100,0.6); color: rgba(255,100,100,0.9); }
+
+  .add-btn {
+    background: none;
+    border: 1px dashed var(--border);
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: .1em;
+    padding: 8px;
+    cursor: pointer;
+    width: 100%;
+    transition: all .15s;
+    margin-top: 6px;
+  }
+  .add-btn:hover { border-color: var(--amber-dim); color: var(--amber); }
+
+  /* Playback toggle */
+  .toggle-group {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+    border: 1px solid var(--border);
+  }
+
+  .toggle-opt {
+    padding: 10px;
+    text-align: center;
+    font-family: var(--mono);
+    font-size: 11px;
+    cursor: pointer;
+    color: var(--muted);
+    border: none;
+    background: var(--bg3);
+    transition: all .15s;
+    letter-spacing: .05em;
+  }
+
+  .toggle-opt.active {
+    background: var(--amber-glow);
+    color: var(--amber);
+  }
+
+  .toggle-opt:first-child { border-right: 1px solid var(--border); }
+
+  /* Logo upload */
+  .upload-zone {
+    border: 1px dashed var(--border);
+    padding: 16px;
+    text-align: center;
+    cursor: pointer;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    transition: all .15s;
+  }
+  .upload-zone:hover { border-color: var(--amber-dim); color: var(--amber); }
+  #logo-input { display: none; }
+  #logo-preview { max-height: 48px; max-width: 120px; filter: invert(1) sepia(1) saturate(2) hue-rotate(5deg); }
+
+  /* Generate button */
+  .generate-btn {
+    width: 100%;
+    padding: 16px;
+    background: var(--amber);
+    color: #000;
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: bold;
+    letter-spacing: .2em;
+    border: none;
+    cursor: pointer;
+    transition: all .15s;
+    margin-top: 8px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .generate-btn:hover {
+    background: #ffd54f;
+    box-shadow: 0 0 30px rgba(255,179,0,0.4);
+  }
+
+  .generate-btn:active { transform: scale(.99); }
+
+  /* ── Preview Panel ── */
+  .preview-panel {
+    background: var(--bg);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .preview-header {
+    padding: 12px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .preview-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: .2em;
+  }
+
+  .preview-actions { display: flex; gap: 8px; }
+
+  .preview-btn {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 10px;
+    padding: 5px 10px;
+    cursor: pointer;
+    letter-spacing: .1em;
+    transition: all .15s;
+  }
+  .preview-btn:hover { border-color: var(--cyan-dim); color: var(--cyan); }
+
+  #preview-frame {
+    flex: 1;
+    border: none;
+    background: #000;
+    min-height: 500px;
+  }
+
+  /* ── Responsive ── */
+  @media (max-width: 900px) {
+    .container { grid-template-columns: 1fr; }
+    .builder { border-right: none; border-bottom: 1px solid var(--border); }
+    #preview-frame { min-height: 350px; }
+    .theme-grid { grid-template-columns: 1fr 1fr 1fr; }
+    header { padding: 16px 20px; }
+    .builder { padding: 24px 20px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="logo">PROP<span>TERM</span></div>
+    <div class="logo-sub">PROP SCREEN GENERATOR // v1.0</div>
+  </div>
+  <div class="status-bar">
+    <div class="status-dot"></div>
+    <span>SYSTEM READY</span>
+    <span style="color:var(--border)">|</span>
+    <span>OFFLINE MODE</span>
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- ── BUILDER ── -->
+  <div class="builder">
+
+    <!-- Theme -->
+    <div class="section">
+      <div class="section-label">01 // SELECT TERMINAL TYPE</div>
+      <div class="theme-grid" id="theme-grid">
+        <button class="theme-btn active" data-theme="fugitive" onclick="selectTheme(this)">
+          <span class="theme-icon">◈</span>FUGITIVE<br>SEARCH
+        </button>
+        <button class="theme-btn" data-theme="surveillance" onclick="selectTheme(this)">
+          <span class="theme-icon">◉</span>SURVEILLANCE<br>TRACKING
+        </button>
+        <button class="theme-btn" data-theme="datatransfer" onclick="selectTheme(this)">
+          <span class="theme-icon">⟁</span>DATA<br>TRANSFER
+        </button>
+        <button class="theme-btn" data-theme="medical" onclick="selectTheme(this)">
+          <span class="theme-icon">⊕</span>MEDICAL<br>BIOLOGICAL
+        </button>
+        <button class="theme-btn" data-theme="radiation" onclick="selectTheme(this)">
+          <span class="theme-icon">☢</span>RADIATION<br>NUCLEAR
+        </button>
+        <button class="theme-btn" data-theme="satellite" onclick="selectTheme(this)">
+          <span class="theme-icon">⌖</span>SATELLITE<br>COMMS
+        </button>
+      </div>
+    </div>
+
+    <!-- System identity -->
+    <div class="section">
+      <div class="section-label">02 // SYSTEM IDENTITY</div>
+      <div class="field">
+        <label>SYSTEM NAME</label>
+        <input type="text" id="system-name" placeholder="e.g. ARGUS // DIVISION 7" value="ARGUS // NORTHERN LIGHTS">
+      </div>
+      <div class="field">
+        <label>SUBTITLE / AGENCY</label>
+        <input type="text" id="system-sub" placeholder="e.g. CLASSIFIED OPERATIONS UNIT" value="CLASSIFIED OPERATIONS UNIT — LEVEL 5">
+      </div>
+    </div>
+
+    <!-- Subject / operation -->
+    <div class="section">
+      <div class="section-label">03 // SUBJECT / OPERATION</div>
+      <div class="field">
+        <label>SUBJECT OR OPERATION NAME</label>
+        <input type="text" id="subject-name" placeholder="e.g. Viktor Reyes / OPERATION NIGHTFALL" value="Viktor Reyes">
+      </div>
+      <div class="field">
+        <label>SUBJECT DETAIL LINE</label>
+        <input type="text" id="subject-detail" placeholder="e.g. Male, 43, Last seen Prague CZ" value="Male, 43 — Last seen: Prague, CZ — 14:32 UTC">
+      </div>
+    </div>
+
+    <!-- Data fields -->
+    <div class="section">
+      <div class="section-label">04 // DATA FIELDS</div>
+      <div class="data-fields" id="data-fields">
+        <div class="data-row">
+          <input type="text" placeholder="LABEL" value="STATUS">
+          <input type="text" placeholder="VALUE" value="WANTED // PRIORITY 1">
+          <button class="remove-btn" onclick="removeField(this)">×</button>
+        </div>
+        <div class="data-row">
+          <input type="text" placeholder="LABEL" value="THREAT LEVEL">
+          <input type="text" placeholder="VALUE" value="EXTREME">
+          <button class="remove-btn" onclick="removeField(this)">×</button>
+        </div>
+        <div class="data-row">
+          <input type="text" placeholder="LABEL" value="CLEARANCE">
+          <input type="text" placeholder="VALUE" value="TOP SECRET / SCI">
+          <button class="remove-btn" onclick="removeField(this)">×</button>
+        </div>
+      </div>
+      <button class="add-btn" onclick="addField()">+ ADD FIELD</button>
+    </div>
+
+    <!-- Operation strings -->
+    <div class="section">
+      <div class="section-label">05 // OPERATION STRINGS</div>
+      <div class="field">
+        <textarea id="op-strings" rows="5" placeholder="One per line — these scroll during the animation"
+>INITIALIZING FACIAL RECOGNITION PROTOCOLS...
+CROSS-REFERENCING INTERPOL DATABASE...
+SCANNING FINANCIAL TRANSACTION RECORDS...
+ACCESSING SECURE COMMUNICATION LOGS...
+VERIFYING BIOMETRIC SIGNATURE...</textarea>
+        <div class="field-hint">One per line. These appear as scrolling status text.</div>
+      </div>
+    </div>
+
+    <!-- Outcome -->
+    <div class="section">
+      <div class="section-label">06 // FINAL OUTCOME</div>
+      <div class="field">
+        <label>OUTCOME MESSAGE</label>
+        <input type="text" id="outcome-text" placeholder="e.g. IDENTITY CONFIRMED // MATCH FOUND" value="IDENTITY CONFIRMED // MATCH FOUND">
+      </div>
+      <div class="field">
+        <label>OUTCOME TYPE</label>
+        <select id="outcome-type">
+          <option value="success">SUCCESS — green flash</option>
+          <option value="warning">WARNING — amber flash</option>
+          <option value="danger">DANGER — red flash</option>
+          <option value="neutral">NEUTRAL — cyan flash</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Playback mode -->
+    <div class="section">
+      <div class="section-label">07 // PLAYBACK MODE</div>
+      <div class="toggle-group">
+        <button class="toggle-opt active" id="mode-auto" onclick="setMode('auto')">⏵ AUTO-PLAY</button>
+        <button class="toggle-opt" id="mode-trigger" onclick="setMode('triggered')">⌨ TRIGGERED</button>
+      </div>
+      <div class="field-hint" style="margin-top:8px" id="mode-hint">
+        Screen runs automatically. Good for background set dressing or B-roll.
+      </div>
+    </div>
+
+    <!-- Logo -->
+    <div class="section">
+      <div class="section-label">08 // LOGO / BADGE (OPTIONAL)</div>
+      <div class="upload-zone" onclick="document.getElementById('logo-input').click()">
+        <div id="logo-preview-wrap">
+          <span id="logo-placeholder">+ UPLOAD LOGO FILE<br><span style="font-size:10px;opacity:.5">PNG, SVG, JPG — will appear top-left on the screen</span></span>
+          <img id="logo-preview" style="display:none">
+        </div>
+      </div>
+      <input type="file" id="logo-input" accept="image/*" onchange="handleLogo(this)">
+    </div>
+
+    <button class="generate-btn" onclick="generate()">▶ GENERATE PROP SCREEN</button>
+
+  </div>
+
+  <!-- ── PREVIEW ── -->
+  <div class="preview-panel">
+    <div class="preview-header">
+      <span class="preview-label">LIVE PREVIEW</span>
+      <div class="preview-actions">
+        <button class="preview-btn" onclick="refreshPreview()">↺ REFRESH</button>
+        <button class="preview-btn" onclick="generate()">↓ DOWNLOAD</button>
+      </div>
+    </div>
+    <iframe id="preview-frame" scrolling="no"></iframe>
+  </div>
+
+</div>
+
+<script>
+// ── State ──
+let currentTheme = 'fugitive';
+let currentMode = 'auto';
+let logoDataURL = null;
+
+// ── Theme selection ──
+function selectTheme(btn) {
+  document.querySelectorAll('.theme-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  currentTheme = btn.dataset.theme;
+  applyThemeDefaults(currentTheme);
+  refreshPreview();
+}
+
+const themeDefaults = {
+  fugitive: {
+    systemName: 'ARGUS // NORTHERN LIGHTS',
+    systemSub: 'CLASSIFIED OPERATIONS UNIT — LEVEL 5',
+    subjectName: 'Viktor Reyes',
+    subjectDetail: 'Male, 43 — Last seen: Prague, CZ — 14:32 UTC',
+    fields: [['STATUS','WANTED // PRIORITY 1'],['THREAT LEVEL','EXTREME'],['CLEARANCE','TOP SECRET / SCI']],
+    ops: 'INITIALIZING FACIAL RECOGNITION PROTOCOLS...\nCROSS-REFERENCING INTERPOL DATABASE...\nSCANNING FINANCIAL TRANSACTION RECORDS...\nACCESSING SECURE COMMUNICATION LOGS...\nVERIFYING BIOMETRIC SIGNATURE...',
+    outcome: 'IDENTITY CONFIRMED // MATCH FOUND',
+    outcomeType: 'success',
+    icon: '◈'
+  },
+  surveillance: {
+    systemName: 'SENTINEL // GRID-7',
+    systemSub: 'URBAN SURVEILLANCE NETWORK — ACTIVE',
+    subjectName: 'TARGET: ALPHA-4',
+    subjectDetail: 'Female, 30s — Zone: Sector 11, Grid Ref: 51.4N 0.1W',
+    fields: [['CAMERAS ONLINE','247 / 248'],['LAST PING','00:00:04 AGO'],['MOVEMENT','EASTBOUND, 4.2 KM/H']],
+    ops: 'ACTIVATING THERMAL OVERLAY...\nCROSS-MATCHING GAIT ANALYSIS...\nPING SATELLITE RELAY NODE-3...\nTRACKING MOBILE SIGNAL TRIANGULATION...\nUPDATING PREDICTIVE PATH MODEL...',
+    outcome: 'TARGET ACQUIRED // TRACKING CONFIRMED',
+    outcomeType: 'warning',
+    icon: '◉'
+  },
+  datatransfer: {
+    systemName: 'VAULT // SECURE RELAY',
+    systemSub: 'ENCRYPTED CHANNEL — AES-512 ACTIVE',
+    subjectName: 'OPERATION: IRON ARCHIVE',
+    subjectDetail: 'Payload: 4.7TB — Destination: NODE-ECHO-9',
+    fields: [['ENCRYPTION','AES-512 / QUANTUM'],['INTEGRITY','CHECKSUM VERIFIED'],['RELAY HOPS','7 // ANONYMISED']],
+    ops: 'ESTABLISHING SECURE TUNNEL...\nNEGOTIATING HANDSHAKE PROTOCOL...\nINITIALIZING PACKET FRAGMENTATION...\nTRANSFERRING ENCRYPTED BLOCKS...\nVERIFYING DATA INTEGRITY...',
+    outcome: 'TRANSFER COMPLETE // ALL PACKETS VERIFIED',
+    outcomeType: 'neutral',
+    icon: '⟁'
+  },
+  medical: {
+    systemName: 'PATHOGEN ANALYSIS SYSTEM',
+    systemSub: 'CDC DIVISION OF EMERGENCY RESPONSE',
+    subjectName: 'Sample ID: BX-7714-DELTA',
+    subjectDetail: 'Origin: Sector 4 Lab — Collected: 06:14 UTC',
+    fields: [['CLASSIFICATION','BSL-4 // UNKNOWN STRAIN'],['REPLICATION RATE','HIGH'],['HOST AFFINITY','RESPIRATORY']],
+    ops: 'RUNNING GENOMIC SEQUENCING...\nCOMPARING AGAINST 14,000 KNOWN PATHOGENS...\nMODELLING TRANSMISSION VECTORS...\nCALCULATING CONTAINMENT PROTOCOLS...\nCROSS-REFERENCING WHO DATABASE...',
+    outcome: 'PATHOGEN IDENTIFIED // CONTAINMENT RECOMMENDED',
+    outcomeType: 'danger',
+    icon: '⊕'
+  },
+  radiation: {
+    systemName: 'REACTOR MONITORING — UNIT 4',
+    systemSub: 'IAEA EMERGENCY RESPONSE GRID',
+    subjectName: 'INCIDENT: ZONE ALPHA',
+    subjectDetail: 'Location: 51.3°N 30.1°E — Elevation: 94m',
+    fields: [['RADIATION LEVEL','4,200 μSv/h'],['CORE TEMP','1,847°C — CRITICAL'],['EXCLUSION RADIUS','30 KM ACTIVE']],
+    ops: 'READING GEIGER COUNTER ARRAY...\nCALCULATING DISPERSAL VECTORS...\nMODELLING WIND PATTERN DATA...\nALERTING EVACUATION COORDINATORS...\nPING EMERGENCY RESPONSE TEAMS...',
+    outcome: 'CRITICAL EVENT CONFIRMED // EVACUATE ZONE',
+    outcomeType: 'danger',
+    icon: '☢'
+  },
+  satellite: {
+    systemName: 'COSMOS-7 // UPLINK STATION',
+    systemSub: 'DEEP SPACE COMMUNICATIONS — SECURE BAND',
+    subjectName: 'SIGNAL: ECHO-NOVEMBER-7',
+    subjectDetail: 'Orbit: 847km LEO — Pass Window: 4m 22s',
+    fields: [['SIGNAL STRENGTH','-112 dBm // ACCEPTABLE'],['FREQUENCY','S-BAND 2.4 GHz'],['ENCRYPTION','QUANTUM-KEY ACTIVE']],
+    ops: 'ACQUIRING SATELLITE LOCK...\nALIGNING DISH ARRAY — AZ: 247.4° EL: 33.1°...\nHANDSHAKE PROTOCOL — LAYER 3...\nDECRYPTING INCOMING TRANSMISSION...\nBUFFERING SIGNAL PACKETS...',
+    outcome: 'UPLINK ESTABLISHED // TRANSMISSION RECEIVED',
+    outcomeType: 'neutral',
+    icon: '⌖'
+  }
+};
+
+function applyThemeDefaults(theme) {
+  const d = themeDefaults[theme];
+  document.getElementById('system-name').value = d.systemName;
+  document.getElementById('system-sub').value = d.systemSub;
+  document.getElementById('subject-name').value = d.subjectName;
+  document.getElementById('subject-detail').value = d.subjectDetail;
+  document.getElementById('op-strings').value = d.ops;
+  document.getElementById('outcome-text').value = d.outcome;
+  document.getElementById('outcome-type').value = d.outcomeType;
+
+  const df = document.getElementById('data-fields');
+  df.innerHTML = '';
+  d.fields.forEach(([label, value]) => {
+    df.appendChild(makeFieldRow(label, value));
+  });
+}
+
+function makeFieldRow(label = '', value = '') {
+  const row = document.createElement('div');
+  row.className = 'data-row';
+  row.innerHTML = `
+    <input type="text" placeholder="LABEL" value="${label}">
+    <input type="text" placeholder="VALUE" value="${value}">
+    <button class="remove-btn" onclick="removeField(this)">×</button>
+  `;
+  return row;
+}
+
+function addField() {
+  document.getElementById('data-fields').appendChild(makeFieldRow());
+}
+
+function removeField(btn) {
+  btn.parentElement.remove();
+}
+
+// ── Mode ──
+function setMode(mode) {
+  currentMode = mode;
+  document.getElementById('mode-auto').classList.toggle('active', mode === 'auto');
+  document.getElementById('mode-trigger').classList.toggle('active', mode === 'triggered');
+  document.getElementById('mode-hint').textContent = mode === 'auto'
+    ? 'Screen runs automatically. Good for background set dressing or B-roll.'
+    : 'Press any key to advance each phase. Good for live scenes with an operator.';
+}
+
+// ── Logo ──
+function handleLogo(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    logoDataURL = e.target.result;
+    document.getElementById('logo-preview').src = logoDataURL;
+    document.getElementById('logo-preview').style.display = 'block';
+    document.getElementById('logo-placeholder').style.display = 'none';
+  };
+  reader.readAsDataURL(file);
+}
+
+// ── Collect form data ──
+function collectData() {
+  const fields = [];
+  document.querySelectorAll('#data-fields .data-row').forEach(row => {
+    const inputs = row.querySelectorAll('input');
+    if (inputs[0].value.trim()) fields.push([inputs[0].value.trim(), inputs[1].value.trim()]);
+  });
+
+  return {
+    theme: currentTheme,
+    mode: currentMode,
+    systemName: document.getElementById('system-name').value,
+    systemSub: document.getElementById('system-sub').value,
+    subjectName: document.getElementById('subject-name').value,
+    subjectDetail: document.getElementById('subject-detail').value,
+    fields,
+    opStrings: document.getElementById('op-strings').value.split('\n').filter(l => l.trim()),
+    outcomeText: document.getElementById('outcome-text').value,
+    outcomeType: document.getElementById('outcome-type').value,
+    logo: logoDataURL,
+  };
+}
+
+// ── Live preview ──
+function refreshPreview() {
+  const data = collectData();
+  const html = buildScreenHTML(data);
+  const frame = document.getElementById('preview-frame');
+  frame.srcdoc = html;
+}
+
+// Auto-refresh on input
+document.addEventListener('input', () => refreshPreview());
+
+// ── Generate & download ──
+function generate() {
+  const data = collectData();
+  const html = buildScreenHTML(data);
+  const blob = new Blob([html], { type: 'text/html' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  const safeName = (data.subjectName || 'propscreen').replace(/[^a-z0-9]/gi,'_').toLowerCase();
+  a.download = `propterm_${data.theme}_${safeName}.html`;
+  a.click();
+}
+
+// ── THE SCREEN GENERATOR ──
+function buildScreenHTML(d) {
+
+  const outcomeColors = {
+    success: { main: '#00ff88', dim: '#00cc66', flash: 'rgba(0,255,136,0.08)' },
+    warning: { main: '#ffb300', dim: '#cc8800', flash: 'rgba(255,179,0,0.08)' },
+    danger:  { main: '#ff3b3b', dim: '#cc0000', flash: 'rgba(255,59,59,0.08)' },
+    neutral: { main: '#00e5ff', dim: '#00b8cc', flash: 'rgba(0,229,255,0.08)' },
+  };
+  const oc = outcomeColors[d.outcomeType] || outcomeColors.success;
+
+  const themeIcons = {
+    fugitive: '◈ FACIAL RECOGNITION SYSTEM',
+    surveillance: '◉ SURVEILLANCE TRACKING ARRAY',
+    datatransfer: '⟁ SECURE DATA TRANSFER PROTOCOL',
+    medical: '⊕ PATHOGEN ANALYSIS SYSTEM',
+    radiation: '☢ RADIATION MONITORING ARRAY',
+    satellite: '⌖ SATELLITE UPLINK STATION',
+  };
+
+  const fieldsHTML = d.fields.map(([label, value]) => `
+    <div class="field-row">
+      <span class="field-label">${label}</span>
+      <span class="field-value">${value}</span>
+    </div>`).join('');
+
+  const opLinesHTML = d.opStrings.map((line, i) =>
+    `<div class="op-line" data-delay="${i}">${line}</div>`
+  ).join('');
+
+  const logoHTML = d.logo
+    ? `<img src="${d.logo}" style="max-height:40px;max-width:120px;filter:brightness(0) invert(1) sepia(1) saturate(3) hue-rotate(5deg);opacity:.8;margin-bottom:8px;display:block">`
+    : '';
+
+  const modeScript = d.mode === 'triggered' ? `
+    let phase = 0;
+    const maxPhase = ${d.opStrings.length};
+    document.addEventListener('keydown', advance);
+    document.addEventListener('click', advance);
+    document.querySelectorAll('.op-line').forEach(l => l.style.opacity = '0');
+    document.querySelector('.progress-bar').style.width = '0%';
+    document.querySelector('.outcome').style.opacity = '0';
+
+    function advance() {
+      if (phase < maxPhase) {
+        const lines = document.querySelectorAll('.op-line');
+        if (lines[phase]) {
+          lines[phase].style.opacity = '1';
+          lines[phase].style.transition = 'opacity 0.3s';
+        }
+        const pct = Math.round(((phase + 1) / maxPhase) * 100);
+        document.querySelector('.progress-bar').style.width = pct + '%';
+        document.querySelector('.progress-bar').style.transition = 'width 0.4s';
+        document.querySelector('.pct-text').textContent = pct + '%';
+        phase++;
+      } else {
+        document.querySelector('.outcome').style.opacity = '1';
+        document.querySelector('.outcome').style.transition = 'opacity 0.4s';
+        document.querySelector('.prompt').textContent = '';
+        document.querySelector('.outcome').style.animation = 'outcomeFlash 0.6s ease forwards';
+        phase = 0;
+      }
+    }
+  ` : `
+    // AUTO-PLAY
+    const lines = document.querySelectorAll('.op-line');
+    const total = lines.length;
+    let current = 0;
+
+    function showNextLine() {
+      if (current < total) {
+        lines[current].style.opacity = '1';
+        lines[current].style.transition = 'opacity 0.4s';
+        const pct = Math.round(((current + 1) / total) * 100);
+        document.querySelector('.progress-bar').style.width = pct + '%';
+        document.querySelector('.pct-text').textContent = pct + '%';
+        current++;
+        setTimeout(showNextLine, 900 + Math.random() * 600);
+      } else {
+        setTimeout(() => {
+          document.querySelector('.outcome').style.opacity = '1';
+          document.querySelector('.outcome').style.transition = 'opacity 0.5s';
+          document.querySelector('.outcome').style.animation = 'outcomeFlash 0.8s ease forwards';
+          document.querySelector('.prompt').style.display = 'none';
+          setTimeout(restartLoop, 5000);
+        }, 600);
+      }
+    }
+
+    function restartLoop() {
+      lines.forEach(l => { l.style.opacity = '0'; l.style.transition = 'none'; });
+      document.querySelector('.outcome').style.opacity = '0';
+      document.querySelector('.outcome').style.animation = 'none';
+      document.querySelector('.progress-bar').style.width = '0%';
+      document.querySelector('.pct-text').textContent = '0%';
+      document.querySelector('.prompt').style.display = 'block';
+      current = 0;
+      setTimeout(showNextLine, 1000);
+    }
+
+    setTimeout(showNextLine, 1200);
+  `;
+
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${d.systemName}</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@500;700&display=swap');
+  *{margin:0;padding:0;box-sizing:border-box}
+
+  body {
+    background:#000;
+    color:#e8eaed;
+    font-family:'Share Tech Mono',monospace;
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    overflow:hidden;
+    cursor:none;
+  }
+
+  /* Scanlines */
+  body::before {
+    content:'';
+    position:fixed;inset:0;
+    background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.1) 2px,rgba(0,0,0,0.1) 4px);
+    pointer-events:none;z-index:1000;
+  }
+
+  /* Subtle vignette */
+  body::after {
+    content:'';
+    position:fixed;inset:0;
+    background:radial-gradient(ellipse at center, transparent 60%, rgba(0,0,0,0.7) 100%);
+    pointer-events:none;z-index:999;
+  }
+
+  /* ── HEADER BAR ── */
+  .top-bar {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:16px 32px;
+    border-bottom:1px solid rgba(255,179,0,0.2);
+    background:rgba(255,179,0,0.02);
+    flex-shrink:0;
+  }
+
+  .sys-name {
+    font-size:18px;
+    color:#ffb300;
+    letter-spacing:.2em;
+    font-weight:bold;
+  }
+
+  .sys-sub {
+    font-size:10px;
+    color:rgba(255,179,0,0.45);
+    letter-spacing:.25em;
+    margin-top:3px;
+  }
+
+  .top-right {
+    text-align:right;
+  }
+
+  .clock {
+    font-size:22px;
+    color:#00e5ff;
+    letter-spacing:.1em;
+  }
+
+  .date-line {
+    font-size:10px;
+    color:rgba(0,229,255,0.5);
+    letter-spacing:.15em;
+    margin-top:2px;
+  }
+
+  /* ── THEME LABEL ── */
+  .theme-label {
+    text-align:center;
+    padding:8px;
+    font-size:10px;
+    color:rgba(255,179,0,0.4);
+    letter-spacing:.3em;
+    border-bottom:1px solid rgba(255,179,0,0.08);
+    flex-shrink:0;
+  }
+
+  /* ── MAIN LAYOUT ── */
+  .main {
+    display:grid;
+    grid-template-columns:1fr 1.6fr;
+    gap:0;
+    flex:1;
+    overflow:hidden;
+  }
+
+  /* ── LEFT PANEL — Subject info ── */
+  .left-panel {
+    padding:28px 32px;
+    border-right:1px solid rgba(255,179,0,0.12);
+    display:flex;
+    flex-direction:column;
+    gap:20px;
+    overflow-y:auto;
+  }
+
+  .scan-box {
+    border:1px solid rgba(255,179,0,0.2);
+    padding:20px;
+    position:relative;
+    background:rgba(255,179,0,0.02);
+  }
+
+  .scan-box::before {
+    content:'';
+    position:absolute;
+    top:-1px;left:0;right:0;
+    height:2px;
+    background:linear-gradient(90deg,transparent,#ffb300,transparent);
+    animation:scanBeam 3s ease-in-out infinite;
+  }
+
+  @keyframes scanBeam {
+    0%{transform:translateX(-100%)}
+    100%{transform:translateX(100%)}
+  }
+
+  .scan-label {
+    font-size:9px;
+    color:rgba(255,179,0,0.4);
+    letter-spacing:.3em;
+    margin-bottom:10px;
+  }
+
+  /* Face scan placeholder */
+  .face-scan {
+    width:100%;
+    aspect-ratio:3/4;
+    max-height:180px;
+    border:1px solid rgba(0,229,255,0.2);
+    position:relative;
+    overflow:hidden;
+    background:#050505;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    margin-bottom:12px;
+  }
+
+  .face-scan-grid {
+    position:absolute;inset:0;
+    background:
+      repeating-linear-gradient(0deg,transparent,transparent 18px,rgba(0,229,255,0.04) 18px,rgba(0,229,255,0.04) 19px),
+      repeating-linear-gradient(90deg,transparent,transparent 18px,rgba(0,229,255,0.04) 18px,rgba(0,229,255,0.04) 19px);
+  }
+
+  .face-scan-line {
+    position:absolute;left:0;right:0;
+    height:2px;
+    background:linear-gradient(90deg,transparent,rgba(0,229,255,0.6),transparent);
+    animation:faceScan 2.5s linear infinite;
+  }
+
+  @keyframes faceScan {
+    0%{top:0;opacity:1}
+    90%{opacity:1}
+    100%{top:100%;opacity:0}
+  }
+
+  .face-placeholder {
+    font-size:10px;
+    color:rgba(0,229,255,0.2);
+    letter-spacing:.15em;
+    z-index:1;
+    text-align:center;
+    line-height:1.8;
+  }
+
+  .subject-name-big {
+    font-family:'Rajdhani',sans-serif;
+    font-size:20px;
+    font-weight:700;
+    color:#ffb300;
+    letter-spacing:.1em;
+    margin-bottom:4px;
+  }
+
+  .subject-detail-line {
+    font-size:11px;
+    color:rgba(255,255,255,0.5);
+    letter-spacing:.05em;
+    line-height:1.6;
+  }
+
+  /* Data fields */
+  .field-row {
+    display:flex;
+    justify-content:space-between;
+    padding:8px 0;
+    border-bottom:1px solid rgba(255,255,255,0.05);
+    gap:12px;
+  }
+
+  .field-label {
+    font-size:10px;
+    color:rgba(255,179,0,0.5);
+    letter-spacing:.15em;
+    flex-shrink:0;
+  }
+
+  .field-value {
+    font-size:11px;
+    color:#e8eaed;
+    text-align:right;
+    letter-spacing:.05em;
+  }
+
+  /* ── RIGHT PANEL — Operations ── */
+  .right-panel {
+    padding:28px 32px;
+    display:flex;
+    flex-direction:column;
+    gap:16px;
+    overflow:hidden;
+  }
+
+  .ops-header {
+    font-size:10px;
+    color:rgba(0,229,255,0.4);
+    letter-spacing:.3em;
+    border-bottom:1px solid rgba(0,229,255,0.1);
+    padding-bottom:10px;
+    flex-shrink:0;
+  }
+
+  .ops-feed {
+    flex:1;
+    overflow:hidden;
+    display:flex;
+    flex-direction:column;
+    gap:2px;
+  }
+
+  .op-line {
+    font-size:12px;
+    color:rgba(0,229,255,0.7);
+    letter-spacing:.05em;
+    padding:3px 0;
+    opacity:0;
+    line-height:1.6;
+  }
+
+  .op-line::before {
+    content:'> ';
+    color:rgba(255,179,0,0.4);
+  }
+
+  /* Progress */
+  .progress-wrap {
+    flex-shrink:0;
+    border:1px solid rgba(255,179,0,0.15);
+    padding:14px 16px;
+    background:rgba(255,179,0,0.02);
+  }
+
+  .progress-top {
+    display:flex;
+    justify-content:space-between;
+    font-size:10px;
+    color:rgba(255,179,0,0.5);
+    letter-spacing:.2em;
+    margin-bottom:8px;
+  }
+
+  .progress-track {
+    height:4px;
+    background:rgba(255,255,255,0.06);
+    position:relative;
+    overflow:hidden;
+  }
+
+  .progress-bar {
+    height:100%;
+    width:0%;
+    background:linear-gradient(90deg,#ffb300,#00e5ff);
+    transition:width 0.6s ease;
+    position:relative;
+  }
+
+  .progress-bar::after {
+    content:'';
+    position:absolute;right:0;top:-2px;
+    width:2px;height:8px;
+    background:#fff;
+    box-shadow:0 0 6px #fff;
+  }
+
+  /* Outcome */
+  .outcome {
+    flex-shrink:0;
+    border:1px solid ${oc.dim};
+    padding:20px 24px;
+    background:${oc.flash};
+    opacity:0;
+    text-align:center;
+  }
+
+  .outcome-text {
+    font-family:'Rajdhani',sans-serif;
+    font-size:22px;
+    font-weight:700;
+    color:${oc.main};
+    letter-spacing:.2em;
+    text-shadow:0 0 20px ${oc.main};
+  }
+
+  .outcome-sub {
+    font-size:10px;
+    color:${oc.dim};
+    letter-spacing:.3em;
+    margin-top:6px;
+  }
+
+  @keyframes outcomeFlash {
+    0%{opacity:0;transform:scale(0.98)}
+    30%{opacity:1;transform:scale(1.01)}
+    100%{opacity:1;transform:scale(1)}
+  }
+
+  /* Prompt */
+  .prompt {
+    flex-shrink:0;
+    font-size:11px;
+    color:rgba(255,255,255,0.2);
+    letter-spacing:.15em;
+    text-align:center;
+    animation:blink 1.2s ease-in-out infinite;
+  }
+
+  @keyframes blink{0%,100%{opacity:.3}50%{opacity:.8}}
+
+  /* ── BOTTOM BAR ── */
+  .bottom-bar {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:8px 32px;
+    border-top:1px solid rgba(255,179,0,0.1);
+    background:rgba(0,0,0,0.8);
+    flex-shrink:0;
+    flex-wrap:wrap;
+    gap:8px;
+  }
+
+  .status-items {
+    display:flex;
+    gap:24px;
+  }
+
+  .status-item {
+    font-size:9px;
+    color:rgba(255,255,255,0.2);
+    letter-spacing:.15em;
+  }
+
+  .status-item span {
+    color:rgba(0,229,255,0.5);
+  }
+
+  .dot-pulse {
+    display:inline-block;
+    width:5px;height:5px;
+    border-radius:50%;
+    background:#ffb300;
+    box-shadow:0 0 5px #ffb300;
+    animation:pulse 2s ease-in-out infinite;
+    vertical-align:middle;
+    margin-right:6px;
+  }
+
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.2}}
+
+  /* Amber corner brackets */
+  .corner-br,.corner-tl {
+    position:fixed;
+    width:30px;height:30px;
+    opacity:.25;
+  }
+  .corner-tl { top:8px;left:8px;border-top:1px solid #ffb300;border-left:1px solid #ffb300; }
+  .corner-br { bottom:8px;right:8px;border-bottom:1px solid #ffb300;border-right:1px solid #ffb300; }
+</style>
+</head>
+<body>
+
+<div class="corner-tl"></div>
+<div class="corner-br"></div>
+
+<div class="top-bar">
+  <div>
+    ${logoHTML}
+    <div class="sys-name">${d.systemName}</div>
+    <div class="sys-sub">${d.systemSub}</div>
+  </div>
+  <div class="top-right">
+    <div class="clock" id="clock">00:00:00</div>
+    <div class="date-line" id="dateline">INITIALIZING...</div>
+  </div>
+</div>
+
+<div class="theme-label">${themeIcons[d.theme] || '// SYSTEM ONLINE'}</div>
+
+<div class="main">
+
+  <div class="left-panel">
+    <div class="scan-box">
+      <div class="scan-label">// SUBJECT IDENTIFICATION</div>
+      <div class="face-scan">
+        <div class="face-scan-grid"></div>
+        <div class="face-scan-line"></div>
+        <div class="face-placeholder">[ BIOMETRIC<br>SCAN ACTIVE ]</div>
+      </div>
+      <div class="subject-name-big">${d.subjectName}</div>
+      <div class="subject-detail-line">${d.subjectDetail}</div>
+    </div>
+
+    <div>
+      <div class="scan-label">// RECORD DATA</div>
+      ${fieldsHTML}
+    </div>
+  </div>
+
+  <div class="right-panel">
+    <div class="ops-header">// OPERATION LOG — LIVE FEED</div>
+
+    <div class="ops-feed">
+      ${opLinesHTML}
+    </div>
+
+    <div class="progress-wrap">
+      <div class="progress-top">
+        <span>PROCESSING</span>
+        <span class="pct-text">0%</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-bar"></div>
+      </div>
+    </div>
+
+    <div class="outcome">
+      <div class="outcome-text">${d.outcomeText}</div>
+      <div class="outcome-sub">// OPERATION COMPLETE — ${new Date().toISOString().split('T')[0]}</div>
+    </div>
+
+    <div class="prompt">${d.mode === 'triggered' ? '[ PRESS ANY KEY TO ADVANCE ]' : '[ SYSTEM RUNNING... ]'}</div>
+  </div>
+
+</div>
+
+<div class="bottom-bar">
+  <div class="status-items">
+    <div class="status-item"><span class="dot-pulse"></span>SYSTEM ONLINE</div>
+    <div class="status-item">ENCRYPTION: <span>AES-512</span></div>
+    <div class="status-item">NODE: <span>ECHO-7</span></div>
+    <div class="status-item">SESSION: <span id="session-id">--</span></div>
+  </div>
+  <div class="status-item" style="color:rgba(255,179,0,0.2)">PROPTERM // GENERATED PROP SCREEN</div>
+</div>
+
+<script>
+  // Clock
+  function updateClock() {
+    const now = new Date();
+    document.getElementById('clock').textContent =
+      now.toTimeString().slice(0,8);
+    document.getElementById('dateline').textContent =
+      now.toDateString().toUpperCase() + ' // UTC+0';
+  }
+  updateClock();
+  setInterval(updateClock, 1000);
+
+  // Session ID
+  document.getElementById('session-id').textContent =
+    Math.random().toString(36).slice(2,10).toUpperCase();
+
+  ${modeScript}
+<\/script>
+</body>
+</html>`;
+}
+
+// ── Init ──
+refreshPreview();
+
+// Live preview on input changes
+document.querySelectorAll('input,textarea,select').forEach(el => {
+  el.addEventListener('change', refreshPreview);
+});
+</script>
+</body>
+</html>
