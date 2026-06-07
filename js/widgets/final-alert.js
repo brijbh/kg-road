@@ -6,12 +6,19 @@
     label: "Final Alert",
     summary: "Scene outcome message",
     fields: [
-      { key: "message", label: "OUTCOME MESSAGE", type: "text" },
-      { key: "detail", label: "OUTCOME DETAIL", type: "text" }
+      { key: "message", label: "ALERT TITLE", type: "text" },
+      { key: "detail", label: "ALERT SUBTITLE", type: "text" },
+      {
+        key: "type",
+        label: "ALERT TYPE",
+        type: "select",
+        options: ["success", "warning", "danger", "neutral"]
+      }
     ],
     render: function (data, helpers) {
       var e = helpers.escapeHtml;
-      return '<section class="widget final-alert"><i></i><div><span>SEQUENCE RESULT</span><strong>' +
+      var type = ["success", "warning", "danger", "neutral"].includes(data.type) ? data.type : "neutral";
+      return '<section class="widget final-alert alert-' + type + '"><i></i><div><span>SEQUENCE RESULT / ' + e(type.toUpperCase()) + '</span><strong>' +
         e(data.message) + '</strong><p>' + e(data.detail) + '</p></div></section>';
     }
   });

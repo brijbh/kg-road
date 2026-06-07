@@ -18,6 +18,7 @@
   function createSceneState(scene) {
     return {
       scene: scene,
+      systemData: Propterm.utils.clone(scene.system || { name: scene.label, agency: "FICTIONAL OPERATIONS DISPLAY" }),
       activeWidgets: scene.recommendedWidgets.slice(),
       widgetData: Propterm.utils.clone(scene.data),
       playbackMode: "auto"
@@ -52,7 +53,9 @@
 
   function renderWidgets() {
     widgetList.replaceChildren();
-    Propterm.widgetRegistry.all().forEach(function (definition) {
+    state.scene.recommendedWidgets.forEach(function (widgetId) {
+      var definition = Propterm.widgetRegistry.get(widgetId);
+      if (!definition) return;
       var button = element("button", "widget-toggle");
       var active = state.activeWidgets.includes(definition.id);
       button.type = "button";
@@ -66,6 +69,29 @@
 
   function renderEditor() {
     fieldEditor.replaceChildren();
+
+    var systemGroup = element("section", "editor-group");
+    systemGroup.appendChild(element("h3", "", "SYSTEM IDENTITY"));
+    [
+      { key: "name", label: "SCENE / SYSTEM NAME" },
+      { key: "agency", label: "AGENCY / SUBTITLE" }
+    ].forEach(function (field) {
+      var wrap = element("div", "editor-field");
+      var inputId = "system-" + field.key;
+      var label = element("label", "", field.label);
+      var input = document.createElement("input");
+      label.htmlFor = inputId;
+      input.id = inputId;
+      input.value = state.systemData[field.key] || "";
+      input.addEventListener("input", function () {
+        state.systemData[field.key] = input.value;
+        schedulePreview();
+      });
+      wrap.append(label, input);
+      systemGroup.appendChild(wrap);
+    });
+    fieldEditor.appendChild(systemGroup);
+
     if (!state.activeWidgets.length) {
       fieldEditor.appendChild(element("div", "empty-message", "Enable a widget to edit its story values."));
       return;
@@ -77,15 +103,32 @@
       var group = element("section", "editor-group");
       group.appendChild(element("h3", "", definition.label.toUpperCase()));
 
+      if (widgetId === "face-scan") {
+        group.appendChild(renderImageControl(widgetId));
+      }
+
       definition.fields.forEach(function (field) {
         var wrap = element("div", "editor-field");
         var inputId = "field-" + widgetId + "-" + field.key;
         var label = element("label", "", field.label);
-        var input = document.createElement(field.type === "textarea" ? "textarea" : "input");
+        var input;
+        if (field.type === "textarea") {
+          input = document.createElement("textarea");
+        } else if (field.type === "select") {
+          input = document.createElement("select");
+          (field.options || []).forEach(function (optionValue) {
+            var option = document.createElement("option");
+            option.value = optionValue;
+            option.textContent = optionValue.toUpperCase();
+            input.appendChild(option);
+          });
+        } else {
+          input = document.createElement("input");
+        }
         label.htmlFor = inputId;
         input.id = inputId;
         input.value = state.widgetData[widgetId] && state.widgetData[widgetId][field.key] || "";
-        input.addEventListener("input", function () {
+        input.addEventListener(field.type === "select" ? "change" : "input", function () {
           state.widgetData[widgetId] = state.widgetData[widgetId] || {};
           state.widgetData[widgetId][field.key] = input.value;
           schedulePreview();
@@ -95,6 +138,60 @@
       });
       fieldEditor.appendChild(group);
     });
+  }
+
+  function renderImageControl(widgetId) {
+    var wrap = element("div", "image-control");
+    var previewWrap = element("div", "image-preview");
+    var imageDataUrl = state.widgetData[widgetId] && state.widgetData[widgetId].imageDataUrl;
+
+    if (imageDataUrl) {
+      var image = document.createElement("img");
+      image.src = imageDataUrl;
+      image.alt = "Local subject preview";
+      previewWrap.appendChild(image);
+    } else {
+      previewWrap.appendChild(element("span", "", "NO SUBJECT IMAGE"));
+    }
+
+    var actions = element("div", "image-actions");
+    var uploadLabel = element("label", "image-upload", imageDataUrl ? "REPLACE IMAGE" : "UPLOAD IMAGE");
+    var fileInput = document.createElement("input");
+    fileInput.type = "file";
+    fileInput.accept = "image/png,image/jpeg,image/webp,image/gif";
+    fileInput.addEventListener("change", async function () {
+      var file = fileInput.files && fileInput.files[0];
+      if (!file) return;
+      var allowed = ["image/png", "image/jpeg", "image/webp", "image/gif"];
+      if (!allowed.includes(file.type) || file.size > 5 * 1024 * 1024) {
+        window.alert("Choose a PNG, JPEG, WebP, or GIF image smaller than 5 MB.");
+        fileInput.value = "";
+        return;
+      }
+      try {
+        state.widgetData[widgetId].imageDataUrl = await Propterm.utils.fileToDataUrl(file);
+        renderEditor();
+        refreshPreview();
+      } catch (error) {
+        window.alert("The selected image could not be read locally.");
+      }
+    });
+    uploadLabel.appendChild(fileInput);
+    actions.appendChild(uploadLabel);
+
+    if (imageDataUrl) {
+      var clearButton = element("button", "image-clear", "CLEAR");
+      clearButton.type = "button";
+      clearButton.addEventListener("click", function () {
+        state.widgetData[widgetId].imageDataUrl = "";
+        renderEditor();
+        refreshPreview();
+      });
+      actions.appendChild(clearButton);
+    }
+
+    wrap.append(previewWrap, actions);
+    return wrap;
   }
 
   function refreshPreview() {

@@ -22,13 +22,22 @@ _Screenshot placeholder: packet lanes, integrity values, and procedural log._
 
 _Screenshot placeholder: orbital map, scanning globe, signal wave, and uplink telemetry._
 
-## Supported Scenes
+## Current Focus: Person Search
 
-- **Person Search**: fictional identity dossier, abstract biometric scan, confidence score, case data, and observation result.
-- **Data Transfer**: fictional payload progress, packet blocks, integrity values, transfer log, and completion state.
-- **Satellite / Comms**: fictional orbital map, rotating scan globe, signal waveform, alignment values, and uplink state.
+Person Search is the current fully developed scene. It includes:
 
-Medical, radiation, surveillance, mission control, and other scene families are planned but intentionally outside the initial v2 scope.
+- Editable system and fictional agency identity
+- Compact subject dossier
+- Local-only subject image upload with inline export
+- Biometric scanner treatment and scan line
+- Animated match confidence
+- 16:9 fictional Geo Track vector map
+- Last-known marker, current pulsing beacon, and route trail
+- Editable movement timeline
+- Slow investigative operation log
+- Typed final outcome alert
+
+Data Transfer and Satellite / Comms remain available as earlier v2 foundation scenes. Medical, radiation, surveillance, mission control, and other scene families are planned.
 
 ## Architecture
 
@@ -62,9 +71,11 @@ The scripts use one ordered `Propterm` browser namespace. This keeps responsibil
 |       |-- data-fields.js
 |       |-- face-scan.js
 |       |-- final-alert.js
+|       |-- geo-track.js
 |       |-- identity-card.js
 |       |-- index.js
 |       |-- match-score.js
+|       |-- movement-timeline.js
 |       |-- operation-log.js
 |       |-- packet-transfer.js
 |       `-- signal-wave.js
@@ -84,10 +95,12 @@ The scripts use one ordered `Propterm` browser namespace. This keeps responsibil
 2. Select one of the three scenes.
 3. Enable or disable recommended widgets.
 4. Edit the fictional story values.
-5. Choose automatic or triggered playback.
-6. Use **Fullscreen** for local playback or **Export HTML** for a standalone prop screen.
+5. In Person Search, optionally upload a PNG, JPEG, WebP, or GIF subject image under 5 MB.
+6. Choose automatic or triggered playback.
+7. Use **Fullscreen** for local playback or **Export HTML** for a standalone prop screen.
 
 No local server or internet connection is required. System fonts are used so all visuals remain offline.
+Uploaded images are read in the browser as data URLs, remain local, and can be cleared or replaced.
 
 ## Export Workflow
 
@@ -95,8 +108,9 @@ The preview and export use the same canvas engine:
 
 1. The current scene, enabled widgets, story values, and playback mode are collected.
 2. Widget renderers escape user-entered values before adding them to markup.
-3. Scene-specific CSS and runtime animation are placed inline.
-4. The browser downloads one standalone `.html` file.
+3. Any uploaded Person Search image is embedded as an inline data URL.
+4. Scene-specific CSS and runtime animation are placed inline.
+5. The browser downloads one standalone `.html` file.
 
 The exported file does not reference the builder, external fonts, remote scripts, or online assets.
 

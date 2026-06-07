@@ -10,25 +10,52 @@
       personality: "CONTROLLED / INVESTIGATIVE / DOSSIER",
       layout: "dossier",
       accents: { primary: "#e7a43a", secondary: "#48c5d6", danger: "#ff5e57" },
-      recommendedWidgets: ["identity-card", "face-scan", "match-score", "data-fields", "operation-log", "final-alert"],
+      system: {
+        name: "ARGUS // NORTHERN LIGHTS",
+        agency: "FICTIONAL INTELLIGENCE OPERATIONS / LEVEL 5"
+      },
+      recommendedWidgets: ["identity-card", "face-scan", "match-score", "geo-track", "movement-timeline", "operation-log", "final-alert"],
       data: {
         "identity-card": {
-          name: "MARA VOSS",
-          classification: "SUBJECT // V-071",
-          detail: "LAST OBSERVED / TRANSIT SECTOR 14 / 21:42 UTC"
+          name: "Viktor Reyes",
+          alias: "Night Courier",
+          age: "43",
+          nationality: "Unknown",
+          status: "Wanted // Priority 1",
+          clearance: "Level 5",
+          lastSeen: "Prague, CZ",
+          caseId: "ARG-7714"
         },
-        "face-scan": { scanLabel: "BIOMETRIC GRID ACTIVE", reference: "REF 44-ALPHA-9" },
-        "match-score": { score: "94.7", status: "WATCHLIST CORRELATION / HIGH" },
-        "data-fields": {
-          rows: "STATUS: LOCATE AND OBSERVE\nREGION: NORTH TRANSIT GRID\nAFFILIATION: UNKNOWN\nCASE FILE: ORPHEUS-17"
+        "face-scan": {
+          scanLabel: "BIOMETRIC SCAN ACTIVE",
+          matchText: "FACIAL VECTOR MATCHING",
+          reference: "REF ARG-7714",
+          imageDataUrl: ""
+        },
+        "match-score": {
+          label: "Match Confidence",
+          score: "87",
+          status: "Identity likely confirmed"
+        },
+        "geo-track": {
+          lastLabel: "Prague Train Station",
+          lastCoordinates: "50.0831 N / 14.4352 E",
+          currentLabel: "Old Town Sector",
+          currentCoordinates: "50.0875 N / 14.4213 E",
+          confidence: "82",
+          status: "Mobile tower triangulation active"
+        },
+        "movement-timeline": {
+          entries: "12:41 — Prague Train Station\n13:02 — ATM Withdrawal\n13:14 — CCTV Match\n13:22 — Taxi Camera Ping\n13:31 — Mobile Tower Hit"
         },
         "operation-log": {
-          title: "CORRELATION SEQUENCE",
-          lines: "Loading archived transit imagery\nComparing gait reference markers\nResolving partial biometric geometry\nCross-checking fictional case index\nPreparing observation notice"
+          title: "INVESTIGATIVE CORRELATION",
+          lines: "Initializing facial recognition protocols...\nCross-referencing border control records...\nSearching travel manifest archive...\nMatching gait profile against CCTV feed...\nVerifying mobile signal triangulation...\nBuilding predictive route model..."
         },
         "final-alert": {
-          message: "PROBABLE MATCH LOCATED",
-          detail: "FICTIONAL PROP DATA / OPERATOR REVIEW REQUIRED"
+          message: "Identity Confirmed // Match Found",
+          detail: "Predictive route model updated",
+          type: "success"
         }
       }
     },
@@ -39,6 +66,7 @@
       personality: "PROCEDURAL / MACHINE-HEAVY / PRECISE",
       layout: "transfer",
       accents: { primary: "#53d3b3", secondary: "#8fa9ff", danger: "#ff765e" },
+      system: { name: "VAULT // SECURE RELAY", agency: "FICTIONAL ARCHIVE TRANSFER NETWORK" },
       recommendedWidgets: ["packet-transfer", "data-fields", "operation-log", "final-alert"],
       data: {
         "packet-transfer": { payload: "ARCHIVE-SABLE / 18.4 TB", progress: "73", checksum: "7B1C-44E9-0A72-FD31" },
@@ -51,7 +79,8 @@
         },
         "final-alert": {
           message: "TRANSFER WINDOW STABLE",
-          detail: "INTEGRITY NOMINAL / 00 PACKETS REJECTED"
+          detail: "INTEGRITY NOMINAL / 00 PACKETS REJECTED",
+          type: "neutral"
         }
       }
     },
@@ -62,6 +91,7 @@
       personality: "SPARSE / ORBITAL / CALM",
       layout: "orbital",
       accents: { primary: "#65b8e8", secondary: "#e6c46b", danger: "#ff716b" },
+      system: { name: "COSMOS-7 // UPLINK STATION", agency: "FICTIONAL DEEP SPACE COMMUNICATIONS" },
       recommendedWidgets: ["signal-wave", "data-fields", "operation-log", "final-alert"],
       data: {
         "signal-wave": { frequency: "2.284 GHz / S-BAND", strength: "-71 dBm", source: "KITE-6 LEO" },
@@ -74,7 +104,8 @@
         },
         "final-alert": {
           message: "UPLINK LOCK CONFIRMED",
-          detail: "CARRIER STABLE / TELEMETRY RECEIVING"
+          detail: "CARRIER STABLE / TELEMETRY RECEIVING",
+          type: "neutral"
         }
       }
     }

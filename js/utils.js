@@ -30,5 +30,20 @@
       .filter(Boolean);
   }
 
-  Propterm.utils = { escapeHtml: escapeHtml, clone: clone, slugify: slugify, lines: lines };
+  function fileToDataUrl(file) {
+    return new Promise(function (resolve, reject) {
+      var reader = new FileReader();
+      reader.onload = function () { resolve(reader.result); };
+      reader.onerror = function () { reject(reader.error || new Error("Unable to read image.")); };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  Propterm.utils = {
+    escapeHtml: escapeHtml,
+    clone: clone,
+    slugify: slugify,
+    lines: lines,
+    fileToDataUrl: fileToDataUrl
+  };
 }());
